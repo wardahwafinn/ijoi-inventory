@@ -1,0 +1,33 @@
+<?php
+
+use App\Http\Controllers\ExpiryRecordController;
+use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Route;
+
+Route::redirect('/', '/dashboard');
+
+Route::middleware('auth')->group(function () {
+    // There is no separate dashboard yet - land on the expiry module.
+    Route::redirect('/dashboard', '/expiry')->name('dashboard');
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // ---- Module 1: Tracking Stock Levels (Farid) --------------------------
+    // TODO: replace with Route::resource('stock', IngredientController::class)
+    Route::view('/stock', 'coming-soon', ['title' => 'Stock Levels', 'owner' => 'Muhammad Farid'])->name('stock.index');
+
+    // ---- Module 2: Monitoring Product Expiration Dates (Wardah) -----------
+    Route::resource('expiry', ExpiryRecordController::class)->parameters(['expiry' => 'record']);
+
+    // ---- Module 3: Managing Supplier Orders (Ahmed) -----------------------
+    // TODO: replace with Route::resource('orders', SupplierOrderController::class)
+    Route::view('/orders', 'coming-soon', ['title' => 'Supplier Orders', 'owner' => 'Ahmed Tarig'])->name('orders.index');
+
+    // ---- Module 4: Generating Inventory Reports (Balqis) ------------------
+    // TODO: replace with Route::resource('reports', ReportController::class)
+    Route::view('/reports', 'coming-soon', ['title' => 'Reports', 'owner' => 'Nur Balqis'])->name('reports.index');
+});
+
+require __DIR__.'/auth.php';
