@@ -36,6 +36,9 @@ php artisan key:generate
 Open `.env` and choose a database:
 
 - **Supabase (shared team data):** fill in the `DB_*` lines under *Option B*. Ask Wardah for the password in your group chat. **Never commit `.env`.**
+  - `DB_HOST` is **only the address**, e.g. `aws-0-ap-southeast-1.pooler.supabase.com`. Do not paste the whole `postgresql://...` link or the `https://...supabase.co` website URL.
+  - `DB_USERNAME` looks like `postgres.dmomlgxnglkyadnvgmgj`, not your Supabase account name.
+  - **Campus/office Wi-Fi often blocks the database port (5432).** If the app hangs or times out, switch to a phone hotspot or home Wi-Fi.
 - **SQLite (offline, your own data):** leave *Option A* as it is.
 
 Then:
