@@ -30,11 +30,21 @@ class ExpiryRecordController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        // All four summary numbers in one query (each query to Supabase costs ~0.1s).
+        $today = today()->toDateString();
+        $soon = today()->addDays(ExpiryRecord::EXPIRING_SOON_DAYS)->toDateString();
+        $counts = ExpiryRecord::toBase()->selectRaw(
+            'COUNT(*) AS total,
+             SUM(CASE WHEN expiry_date < ? THEN 1 ELSE 0 END) AS expired,
+             SUM(CASE WHEN expiry_date >= ? AND expiry_date <= ? THEN 1 ELSE 0 END) AS expiring,
+             SUM(CASE WHEN expiry_date > ? THEN 1 ELSE 0 END) AS safe',
+            [$today, $today, $soon, $soon]
+        )->first();
         $stats = [
-            'total' => ExpiryRecord::count(),
-            'expiring' => ExpiryRecord::expiringSoon()->count(),
-            'expired' => ExpiryRecord::expired()->count(),
-            'safe' => ExpiryRecord::safe()->count(),
+            'total' => (int) $counts->total,
+            'expiring' => (int) $counts->expiring,
+            'expired' => (int) $counts->expired,
+            'safe' => (int) $counts->safe,
         ];
 
         return view('expiry.index', compact('records', 'stats', 'search', 'status'));

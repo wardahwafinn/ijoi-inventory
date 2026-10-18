@@ -12,6 +12,7 @@ class ExampleTest extends TestCase
      */
     public function test_guests_are_sent_to_the_login_page(): void
     {
-        $this->get('/dashboard')->assertRedirect('/login');
+        $this->get('/dashboard')->assertRedirect('/expiry');
+        $this->get('/expiry')->assertRedirect('/login');
     }
 }

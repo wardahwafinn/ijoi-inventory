@@ -4,12 +4,13 @@ use App\Http\Controllers\ExpiryRecordController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/dashboard');
+// There is no separate dashboard yet - land on the expiry module.
+// (Outside the auth group on purpose: /expiry already checks login, so this
+// saves one database round trip after logging in.)
+Route::redirect('/', '/expiry');
+Route::redirect('/dashboard', '/expiry')->name('dashboard');
 
 Route::middleware('auth')->group(function () {
-    // There is no separate dashboard yet - land on the expiry module.
-    Route::redirect('/dashboard', '/expiry')->name('dashboard');
-
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
