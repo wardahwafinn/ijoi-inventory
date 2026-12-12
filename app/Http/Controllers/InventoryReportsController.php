@@ -64,6 +64,10 @@ class InventoryReportsController extends Controller
             'low_stock' => 'Low Stock Report',
             'supplier_order' => 'Supplier Order Report',
         ];
+        $recentReports = InventoryReport::with('creator')
+            ->latest()
+            ->take(3)
+            ->get();
 
         return view('inventory.dashboard', compact(
             'stats',
@@ -92,24 +96,56 @@ class InventoryReportsController extends Controller
         return view('inventory.report', compact('categories', 'stats'));
     }
 
+    // public function store(Request $request)
+    // {
+    //     $validated = $request->validate([
+    //         'report_name' => ['required', 'string', 'max:255'],
+    //         'report_type' => ['required', 'string'],
+    //         'category_id' => ['nullable', 'exists:categories,id'],
+    //         'date_from' => ['required', 'date'],
+    //         'date_to' => ['required', 'date', 'after_or_equal:date_from'],
+    //         'include_current_stock' => ['nullable', 'boolean'],
+    //         'include_low_stock' => ['nullable', 'boolean'],
+    //         'include_expiry' => ['nullable', 'boolean'],
+    //         'include_supplier_orders' => ['nullable', 'boolean'],
+    //     ]);
+
+    //     // Report saving and generation logic will be implemented here.
+
+    //     return redirect()
+    //         ->route('reports.index')
+    //         ->with('success', 'Report configuration submitted successfully.');
+    // }
+
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'report_name' => ['required', 'string', 'max:255'],
-            'report_type' => ['required', 'string'],
-            'category_id' => ['nullable', 'exists:categories,id'],
-            'date_from' => ['required', 'date'],
-            'date_to' => ['required', 'date', 'after_or_equal:date_from'],
-            'include_current_stock' => ['nullable', 'boolean'],
-            'include_low_stock' => ['nullable', 'boolean'],
-            'include_expiry' => ['nullable', 'boolean'],
-            'include_supplier_orders' => ['nullable', 'boolean'],
+            'report_name' => 'required|string|max:255',
+            'report_type' => 'required|string|max:255',
+            'category_id' => 'nullable|exists:categories,id',
+            'date_from' => 'nullable|date',
+            'date_to' => 'nullable|date|after_or_equal:date_from',
+            'include_current_stock' => 'nullable|boolean',
+            'include_low_stock' => 'nullable|boolean',
+            'include_expiry' => 'nullable|boolean',
+            'include_supplier_orders' => 'nullable|boolean',
         ]);
 
-        // Report saving and generation logic will be implemented here.
+        InventoryReport::create([
+            'report_name' => $validated['report_name'],
+            'report_type' => $validated['report_type'],
+            'category_id' => $validated['category_id'] ?? null,
+            'date_from' => $validated['date_from'] ?? null,
+            'date_to' => $validated['date_to'] ?? null,
+            'include_current_stock' => $request->boolean('include_current_stock'),
+            'include_low_stock' => $request->boolean('include_low_stock'),
+            'include_expiry' => $request->boolean('include_expiry'),
+            'include_supplier_orders' => $request->boolean('include_supplier_orders'),
+            'created_by' => auth()->id(),
+        ]);
 
         return redirect()
             ->route('reports.index')
-            ->with('success', 'Report configuration submitted successfully.');
+            ->with('success', 'Report generated and saved successfully!');
     }
 }

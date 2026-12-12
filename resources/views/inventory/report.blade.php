@@ -32,10 +32,7 @@
 
 
             {{-- REPORT FORM --}}
-            <form action="{{ route('reports.store') }}"
-                method="POST"
-                class="mt-6 flex flex-1 flex-col">
-
+            <form action="{{ route('reports.store') }}" method="POST">
                 @csrf
 
                 {{-- REPORT NAME --}}

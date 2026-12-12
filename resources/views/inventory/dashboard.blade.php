@@ -69,32 +69,51 @@
             </div>
         </div>
 
+
         <!-- Report activity -->
         <div class="flex-1 min-w-[280px] rounded-xl border border-line bg-white p-[22px] flex flex-col" style="flex-basis: 38%;">
+
             <div>
                 <h2 class="text-lg font-semibold text-ink">Report activity</h2>
                 <p class="text-sm text-ink-secondary">Latest saved reports</p>
             </div>
 
-            <div class="mt-4 flex flex-col">
-                @forelse ($recentReports as $activity)
-                <div class="py-3.5 border-b border-line flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <p class="text-[15px] font-semibold text-ink truncate">{{ $activity->name }}</p>
-                        <p class="text-xs text-ink-secondary">
-                            {{ $activity->created_at->isToday() ? 'Today, ' . $activity->created_at->format('g:i A') : ($activity->created_at->isYesterday() ? 'Yesterday, ' . $activity->created_at->format('g:i A') : $activity->created_at->format('d M Y')) }}
-                        </p>
-                    </div>
-                    <span class="shrink-0 inline-flex items-center px-3.5 py-1 rounded-full text-xs font-medium"
-                        style="background-color: #e3edfb; color: #2b6cb0;">
-                        {{ $activity->type_label }}
+            @forelse ($recentReports as $report)
+            <div class="flex items-center justify-between gap-4 py-3 border-b border-line last:border-b-0">
+
+                <!-- Report name and date -->
+                <div class="min-w-0 flex-1">
+                    <p class="font-semibold text-ink">
+                        {{ $report->report_name }}
+                    </p>
+
+                    <p class="mt-1 text-sm text-ink-secondary">
+                        @if ($report->created_at->isToday())
+                        Today, {{ $report->created_at->format('g:i A') }}
+                        @elseif ($report->created_at->isYesterday())
+                        Yesterday, {{ $report->created_at->format('g:i A') }}
+                        @else
+                        {{ $report->created_at->format('d M Y') }}
+                        @endif
+                    </p>
+                </div>
+
+                <!-- Report type badge -->
+                <div class="w-[150px] shrink-0">
+                    <span class="inline-flex w-full items-center rounded-full bg-blue-100 px-3 py-2 text-xs font-semibold text-blue-700">
+                        {{ $reportTypes[$report->report_type] ?? ucwords(str_replace('_', ' ', $report->report_type)) }}
                     </span>
                 </div>
-                @empty
-                <p class="py-10 text-center text-sm text-ink-secondary">No recent report activity.</p>
-                @endforelse
+
             </div>
+            @empty
+            <p class="py-5 text-center text-sm text-ink-secondary">
+                No recent report activity.
+            </p>
+            @endforelse
+
         </div>
+
     </div>
 
     <!-- Saved reports table card -->
