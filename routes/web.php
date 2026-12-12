@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ExpiryRecordController;
+use App\Http\Controllers\InventoryReportsController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,8 +28,8 @@ Route::middleware('auth')->group(function () {
     Route::view('/orders', 'coming-soon', ['title' => 'Supplier Orders', 'owner' => 'Ahmed Tarig'])->name('orders.index');
 
     // ---- Module 4: Generating Inventory Reports (Balqis) ------------------
-    // TODO: replace with Route::resource('reports', ReportController::class)
-    Route::view('/reports', 'coming-soon', ['title' => 'Reports', 'owner' => 'Nur Balqis'])->name('reports.index');
+    // Module 4: Generating Inventory Reports (Balqis)
+    Route::resource('reports', InventoryReportsController::class);
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
