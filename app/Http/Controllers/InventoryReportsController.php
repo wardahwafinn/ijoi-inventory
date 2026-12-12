@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\InventoryReport;
 use App\Models\Category;
 use App\Models\Ingredient;
 use App\Models\ExpiryRecord;
@@ -9,12 +10,13 @@ use Illuminate\Http\Request;
 
 class InventoryReportsController extends Controller
 {
+
     public function index(Request $request)
     {
         $search = $request->string('q')->toString();
         $type = $request->string('type')->toString();
 
-        // Replace these placeholder values with real database queries when ready
+        // Dashboard statistics (temporary values)
         $stats = [
             'total_items' => 86,
             'low_stock' => 8,
@@ -22,6 +24,7 @@ class InventoryReportsController extends Controller
             'inventory_value' => 8420,
         ];
 
+        // Stock overview (temporary values)
         $stockOverview = [
             'in_stock' => 62,
             'low_stock' => 8,
@@ -29,13 +32,37 @@ class InventoryReportsController extends Controller
             'other' => 13,
         ];
 
-        $recentReports = collect(); // e.g. Report::latest()->take(3)->get()
-        $reports = collect();       // e.g. Report::query()->...->paginate(10)
+        // Retrieve recent reports
+        $recentReports = InventoryReport::with('creator')
+            ->latest()
+            ->take(3)
+            ->get();
 
+        // Retrieve saved reports
+        $reportsQuery = InventoryReport::with('creator');
+
+        // Search by report name
+        if ($search !== '') {
+            $reportsQuery->where('report_name', 'like', "%{$search}%");
+        }
+
+        // Filter by report type
+        if ($type !== '') {
+            $reportsQuery->where('report_type', $type);
+        }
+
+        $reports = $reportsQuery
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        // Available report types
         $reportTypes = [
-            'stock_summary' => 'Stock summary',
-            'expiry_report' => 'Expiry report',
-            'inventory_overview' => 'Inventory overview',
+            'stock_summary' => 'Stock Summary',
+            'expiry_report' => 'Expiry Report',
+            'inventory_overview' => 'Inventory Overview',
+            'low_stock' => 'Low Stock Report',
+            'supplier_order' => 'Supplier Order Report',
         ];
 
         return view('inventory.dashboard', compact(
@@ -48,6 +75,7 @@ class InventoryReportsController extends Controller
             'type'
         ));
     }
+
 
     public function create()
     {

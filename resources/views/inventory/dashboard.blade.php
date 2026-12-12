@@ -137,33 +137,62 @@
                         <th class="font-medium">Actions</th>
                     </tr>
                 </thead>
+
                 <tbody>
                     @forelse ($reports as $report)
                     <tr class="h-14 border-b border-line text-[15px] text-ink">
-                        <td class="pl-[22px] font-semibold">{{ $report->name }}</td>
-                        <td class="text-ink-secondary">{{ $report->type_label }}</td>
-                        <td>{{ $report->created_at->format('d M Y') }}</td>
-                        <td>{{ $report->creator->name ?? 'System' }}</td>
+                        <td class="pl-[22px] font-semibold">
+                            {{ $report->report_name }}
+                        </td>
+
+                        <td class="text-ink-secondary">
+                            {{ ucwords(str_replace('_', ' ', $report->report_type)) }}
+                        </td>
+
+                        <td>
+                            {{ $report->created_at->format('d M Y') }}
+                        </td>
+
+                        <td>
+                            {{ $report->creator->name ?? 'System' }}
+                        </td>
+
                         <td>
                             <div class="flex items-center gap-[18px] text-sm font-medium">
-                                <a href="{{ route('reports.show', $report) }}" class="text-ink-link hover:underline">View</a>
-                                <a href="{{ route('reports.edit', $report) }}" class="text-ink-link hover:underline">Edit</a>
-                                <button type="button" class="text-ink-link hover:underline"
+                                <a href="{{ route('reports.show', $report) }}"
+                                    class="text-ink-link hover:underline">
+                                    View
+                                </a>
+
+                                <a href="{{ route('reports.edit', $report) }}"
+                                    class="text-ink-link hover:underline">
+                                    Edit
+                                </a>
+
+                                <button type="button"
+                                    class="text-ink-link hover:underline"
                                     x-data
                                     @click="$dispatch('confirm-delete', {
-                                                action: {{ Js::from(route('reports.destroy', $report)) }},
-                                                message: {{ Js::from("You are about to delete report \"{$report->name}\". This action cannot be undone.") }}
-                                            })">Delete</button>
+                                    action: {{ Js::from(route('reports.destroy', $report)) }},
+                                    message: {{ Js::from("You are about to delete report \"{$report->report_name}\". This action cannot be undone.") }}
+                                })">
+                                    Delete
+                                </button>
                             </div>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" class="px-[22px] py-10 text-center text-[15px] text-ink-secondary">
+                        <td colspan="5"
+                            class="px-[22px] py-10 text-center text-[15px] text-ink-secondary">
                             @if (!empty($search) || !empty($type))
                             No reports match your search.
                             @else
-                            No saved reports yet. <a href="{{ route('reports.create') }}" class="font-medium text-ink-link hover:underline">Generate your first report</a>.
+                            No saved reports yet.
+                            <a href="{{ route('reports.create') }}"
+                                class="font-medium text-ink-link hover:underline">
+                                Generate your first report
+                            </a>.
                             @endif
                         </td>
                     </tr>
@@ -174,9 +203,13 @@
 
         @if (method_exists($reports, 'hasPages') && $reports->hasPages())
         <div class="flex flex-wrap items-center justify-between gap-3 px-[22px] py-4">
-            <p class="text-sm text-ink-secondary">Showing {{ $reports->count() }} of {{ $reports->total() }} reports</p>
+            <p class="text-sm text-ink-secondary">
+                Showing {{ $reports->count() }} of {{ $reports->total() }} reports
+            </p>
+
             {{ $reports->links('pagination::simple-tailwind') }}
         </div>
         @endif
+
     </div>
 </x-app-layout>
