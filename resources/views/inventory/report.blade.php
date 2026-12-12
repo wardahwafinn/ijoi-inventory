@@ -220,7 +220,7 @@
                             </span>
                         </label>
 
-
+                        <!-- 
                         <label class="flex cursor-pointer items-center gap-3">
                             <input
                                 type="checkbox"
@@ -232,7 +232,7 @@
                             <span class="text-xs text-ink">
                                 Supplier order summary
                             </span>
-                        </label>
+                        </label> -->
 
                     </div>
 

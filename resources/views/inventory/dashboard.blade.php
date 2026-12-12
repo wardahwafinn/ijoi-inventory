@@ -188,13 +188,15 @@
                                     Edit
                                 </a>
 
-                                <button type="button"
-                                    class="text-ink-link hover:underline"
-                                    x-data
+                                <button
+                                    type="button"
                                     @click="$dispatch('confirm-delete', {
-                                    action: {{ Js::from(route('reports.destroy', $report)) }},
-                                    message: {{ Js::from("You are about to delete report \"{$report->report_name}\". This action cannot be undone.") }}
-                                })">
+        action: '{{ route('reports.destroy', $report->id) }}',
+        title: 'Delete Report?',
+        message: 'Are you sure you want to delete {{ $report->report_name }}? This action cannot be undone.',
+        confirmLabel: 'Delete Report'
+    })"
+                                    class="text-red-600 hover:text-red-800 transition">
                                     Delete
                                 </button>
                             </div>

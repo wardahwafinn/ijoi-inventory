@@ -30,6 +30,9 @@ Route::middleware('auth')->group(function () {
     // ---- Module 4: Generating Inventory Reports (Balqis) ------------------
     // Module 4: Generating Inventory Reports (Balqis)
     Route::resource('reports', InventoryReportsController::class);
+
+    Route::get('/reports/{id}/export', [InventoryReportsController::class, 'export'])
+        ->name('reports.export');
 });
 
 require __DIR__ . '/auth.php';
