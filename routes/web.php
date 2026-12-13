@@ -20,6 +20,9 @@ Route::middleware('auth')->group(function () {
     Route::view('/stock', 'coming-soon', ['title' => 'Stock Levels', 'owner' => 'Muhammad Farid'])->name('stock.index');
 
     // ---- Module 2: Monitoring Product Expiration Dates (Wardah) -----------
+    // Declared before the resource so "audit-log" is not read as a record id.
+    Route::get('/expiry/audit-log', [ExpiryRecordController::class, 'auditLog'])
+        ->middleware('can:viewAuditLog,App\Models\ExpiryRecord')->name('expiry.audit-log');
     Route::resource('expiry', ExpiryRecordController::class)->parameters(['expiry' => 'record']);
 
     // ---- Module 3: Managing Supplier Orders (Ahmed) -----------------------
