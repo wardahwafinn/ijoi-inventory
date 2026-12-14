@@ -49,4 +49,9 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function isManager(): bool
+    {
+        return $this->role === 'manager';
+    }
 }

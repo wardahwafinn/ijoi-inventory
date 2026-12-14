@@ -88,15 +88,15 @@ erDiagram
 |---|---|---|---|
 | `users` | Login (shared) | everyone | ✅ |
 | `categories`, `ingredients` | 1. Tracking Stock Levels | Farid | ✅ minimal version, Farid may add columns |
-| `expiry_records` | 2. Monitoring Expiration Dates | Wardah | ✅ |
+| `expiry_records`, `expiry_audit_logs` | 2. Monitoring Expiration Dates | Wardah | ✅ |
 | `suppliers`, `supplier_orders`, `order_items` | 3. Managing Supplier Orders | Ahmed | 📝 |
 | `reports` | 4. Generating Inventory Reports | Balqis | 📝 |
 
 ## Design decisions
 
-- **Expiry status is not stored.** *Expired / Expiring soon / Safe* is calculated from `expiry_date` each time
-  (`app/Models/ExpiryRecord.php`). A stored status would go stale overnight. "Expiring soon" means within 7 days.
+- **Expiry status is not stored.** *Expired / Near Expiry / Fresh* is calculated from `expiry_date` each time
+  (`app/Models/ExpiryRecord.php`). A stored status would go stale overnight. "Near Expiry" means 0 to 3 days left (today counts as 0).
 - **Batches are separate from ingredients.** One ingredient (Fresh Milk) can have many batches with
   different expiry dates. `ingredients.quantity` is the total stock; `expiry_records.quantity` is per batch.
-- **Audit trail:** `created_by` / `updated_by` record who changed what (supports the *accuracy* and *security* quality attributes).
+- **Audit trail:** `created_by` / `updated_by` show who last touched a batch, and `expiry_audit_logs` keeps one row per create / update / delete with the user, time and old → new values (security: accountability). Only managers can edit or delete expiry records (`app/Policies/ExpiryRecordPolicy.php`).
 - **Deleting an ingredient deletes its expiry records** (`cascadeOnDelete`). Change this to `restrictOnDelete` if the group prefers to block it.

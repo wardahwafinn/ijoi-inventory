@@ -71,10 +71,15 @@
         <div class="flex flex-col gap-1.5">
             <x-input-label for="expiry_date" value="Expiry date" />
             <x-text-input id="expiry_date" name="expiry_date" type="date" required
+                          :min="old('received_date', $record->received_date?->toDateString())"
                           :value="old('expiry_date', $record->expiry_date?->toDateString())"
                           :class="$errors->has('expiry_date') ? $errorClass : ''" />
             <x-input-error :messages="$errors->get('expiry_date')" />
         </div>
+            <script>document.getElementById('received_date')?.addEventListener('change', (e) => {
+                document.getElementById('expiry_date').min = e.target.value;
+             });</script>
+
 
         <div class="flex flex-col gap-1.5">
             <x-input-label for="storage_location" value="Storage location" />
@@ -116,7 +121,7 @@
         <div class="flex items-center gap-2.5 rounded-lg bg-muted px-3.5 py-3">
             <img src="{{ asset('images/icons/info.svg') }}" alt="" width="18" height="18" class="size-[18px] shrink-0">
             <p class="text-sm text-ink-secondary">
-                Expiry status is calculated automatically: Expiring soon = within {{ \App\Models\ExpiryRecord::EXPIRING_SOON_DAYS }} days, Expired = past the expiry date.
+                Expiry status is calculated automatically: Expired = before today, Near Expiry = 0 to {{ \App\Models\ExpiryRecord::NEAR_EXPIRY_DAYS }} days left, Fresh = more than {{ \App\Models\ExpiryRecord::NEAR_EXPIRY_DAYS }} days left.
             </p>
         </div>
     @endunless

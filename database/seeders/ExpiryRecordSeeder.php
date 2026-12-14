@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 
 /**
  * Dates are relative to today, so there are always some Expired,
- * Expiring soon and Safe records to look at.
+ * Near Expiry and Fresh records to look at.
  */
 class ExpiryRecordSeeder extends Seeder
 {

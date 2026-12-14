@@ -12,9 +12,14 @@ use Illuminate\Validation\Rule;
  */
 class ExpiryRecordRequest extends FormRequest
 {
+    /** Anyone logged in can add a batch; only the manager can change one (ExpiryRecordPolicy). */
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        $record = $this->route('record');
+
+        return $record
+            ? $this->user()->can('update', $record)
+            : $this->user() !== null;
     }
 
     protected function prepareForValidation(): void
@@ -48,6 +53,7 @@ class ExpiryRecordRequest extends FormRequest
             'ingredient_id.required' => 'Please choose a product.',
             'batch_number.unique' => 'Batch number already exists.',
             'quantity.gt' => 'Quantity must be greater than 0.',
+            'expiry_date.required' => 'Enter an expiry date.',
             'received_date.before_or_equal' => 'Received date cannot be in the future.',
             'expiry_date.after_or_equal' => 'Expiry date cannot be earlier than received date.',
         ];

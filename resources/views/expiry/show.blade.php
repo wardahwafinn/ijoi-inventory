@@ -26,10 +26,16 @@
         <x-slot:badge>
             <x-status-chip :tone="$tone">{{ $record->expiryStatusLabel() }}</x-status-chip>
         </x-slot:badge>
-        <x-slot:actions>
-            <a href="{{ route('expiry.edit', $record) }}" class="inline-flex items-center justify-center px-5 py-[11px] bg-white border border-line rounded-lg font-semibold text-[15px] text-ink hover:bg-muted">Edit</a>
-            <x-danger-button type="button" x-data x-on:click="$dispatch('confirm-delete', { action: {{ Js::from($deleteAction) }}, message: {{ Js::from($deleteMessage) }} })">Delete</x-danger-button>
-        </x-slot:actions>
+        @canany(['update', 'delete'], $record)
+            <x-slot:actions>
+                @can('update', $record)
+                    <a href="{{ route('expiry.edit', $record) }}" class="inline-flex items-center justify-center px-5 py-[11px] bg-white border border-line rounded-lg font-semibold text-[15px] text-ink hover:bg-muted">Edit</a>
+                @endcan
+                @can('delete', $record)
+                    <x-danger-button type="button" x-data x-on:click="$dispatch('confirm-delete', { action: {{ Js::from($deleteAction) }}, message: {{ Js::from($deleteMessage) }} })">Delete</x-danger-button>
+                @endcan
+            </x-slot:actions>
+        @endcanany
     </x-page-header>
 
     <div class="flex flex-col lg:flex-row gap-5 items-start">
@@ -87,5 +93,20 @@
                 <p>Last updated by {{ $record->updater?->name ?? 'Unknown' }} · {{ $record->updated_at->format('d M Y') }}</p>
             </div>
         </div>
+    </div>
+
+    <!-- History (from the audit log) -->
+    <div class="rounded-xl border border-line bg-white px-7 py-[26px] flex flex-col gap-4">
+        <h2 class="text-[17px] font-semibold text-ink">History</h2>
+        @forelse ($record->auditLogs as $log)
+            <div class="flex flex-col gap-0.5 text-sm">
+                <p class="text-ink"><span class="font-medium">{{ $log->actionLabel() }}</span> by {{ $log->user?->name ?? 'Unknown' }} · {{ $log->created_at->format('d M Y, H:i') }}</p>
+                @if ($log->details)
+                    <p class="text-ink-secondary break-words">{{ $log->changesLabel() }}</p>
+                @endif
+            </div>
+        @empty
+            <p class="text-sm text-ink-secondary">No changes recorded yet.</p>
+        @endforelse
     </div>
 </x-app-layout>

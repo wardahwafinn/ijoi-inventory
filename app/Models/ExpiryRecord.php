@@ -6,21 +6,22 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
  * A batch of a perishable ingredient and its expiry date.
  *
  * Expiry status is calculated, never stored:
- *   expired  = expiry date is before today
- *   expiring = expires within the next EXPIRING_SOON_DAYS days (including today)
- *   safe     = everything else
+ *   expired     = expiry date is before today
+ *   near_expiry = 0 to NEAR_EXPIRY_DAYS days left (today counts as 0)
+ *   fresh       = more than NEAR_EXPIRY_DAYS days left
  */
 class ExpiryRecord extends Model
 {
     use HasFactory;
 
-    public const EXPIRING_SOON_DAYS = 7;
+    public const NEAR_EXPIRY_DAYS = 3;
 
     public const UNITS = ['kg', 'g', 'L', 'ml', 'pcs', 'pack'];
 
@@ -28,7 +29,7 @@ class ExpiryRecord extends Model
 
     public const INVENTORY_STATUSES = ['active' => 'Active', 'used' => 'Used up', 'discarded' => 'Discarded'];
 
-    public const EXPIRY_STATUSES = ['expired' => 'Expired', 'expiring' => 'Expiring soon', 'safe' => 'Safe'];
+    public const EXPIRY_STATUSES = ['expired' => 'Expired', 'near_expiry' => 'Near Expiry', 'fresh' => 'Fresh'];
 
     protected $fillable = [
         'ingredient_id', 'batch_number', 'quantity', 'unit', 'received_date', 'expiry_date',
@@ -61,6 +62,11 @@ class ExpiryRecord extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
+    public function auditLogs(): HasMany
+    {
+        return $this->hasMany(ExpiryAuditLog::class)->latest('id');
+    }
+
     // ---- Query scopes (used by the list filter and the stat cards) -----
 
     public function scopeExpired(Builder $query): Builder
@@ -68,23 +74,23 @@ class ExpiryRecord extends Model
         return $query->whereDate('expiry_date', '<', today());
     }
 
-    public function scopeExpiringSoon(Builder $query): Builder
+    public function scopeNearExpiry(Builder $query): Builder
     {
         return $query->whereDate('expiry_date', '>=', today())
-            ->whereDate('expiry_date', '<=', today()->addDays(self::EXPIRING_SOON_DAYS));
+            ->whereDate('expiry_date', '<=', today()->addDays(self::NEAR_EXPIRY_DAYS));
     }
 
-    public function scopeSafe(Builder $query): Builder
+    public function scopeFreshStock(Builder $query): Builder
     {
-        return $query->whereDate('expiry_date', '>', today()->addDays(self::EXPIRING_SOON_DAYS));
+        return $query->whereDate('expiry_date', '>', today()->addDays(self::NEAR_EXPIRY_DAYS));
     }
 
     public function scopeWithExpiryStatus(Builder $query, ?string $status): Builder
     {
         return match ($status) {
             'expired' => $query->expired(),
-            'expiring' => $query->expiringSoon(),
-            'safe' => $query->safe(),
+            'near_expiry' => $query->nearExpiry(),
+            'fresh' => $query->freshStock(),
             default => $query,
         };
     }
@@ -117,8 +123,8 @@ class ExpiryRecord extends Model
 
         return match (true) {
             $days < 0 => 'expired',
-            $days <= self::EXPIRING_SOON_DAYS => 'expiring',
-            default => 'safe',
+            $days <= self::NEAR_EXPIRY_DAYS => 'near_expiry',
+            default => 'fresh',
         };
     }
 
@@ -130,7 +136,7 @@ class ExpiryRecord extends Model
     /** Colour of the status chip: danger | warning | success */
     public function expiryTone(): string
     {
-        return ['expired' => 'danger', 'expiring' => 'warning', 'safe' => 'success'][$this->expiryStatus()];
+        return ['expired' => 'danger', 'near_expiry' => 'warning', 'fresh' => 'success'][$this->expiryStatus()];
     }
 
     public function daysLeftLabel(): string

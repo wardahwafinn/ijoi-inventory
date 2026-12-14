@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Monitoring Product Expiration Dates module (Wardah).
  * One row = one batch of a perishable ingredient with its expiry date.
- * The expiry status (Safe / Expiring soon / Expired) is NOT stored - it is
+ * The expiry status (Fresh / Near Expiry / Expired) is NOT stored - it is
  * calculated from expiry_date so it is always up to date.
  */
 return new class extends Migration
