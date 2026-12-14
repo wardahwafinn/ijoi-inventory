@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ExpiryRecordController;
+use App\Http\Controllers\IngredientController;
 use App\Http\Controllers\InventoryReportsController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -17,8 +18,9 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // ---- Module 1: Tracking Stock Levels (Farid) --------------------------
-    // TODO: replace with Route::resource('stock', IngredientController::class)
-    Route::view('/stock', 'coming-soon', ['title' => 'Stock Levels', 'owner' => 'Muhammad Farid'])->name('stock.index');
+    Route::resource('stock', IngredientController::class)
+        ->parameters(['stock' => 'ingredient'])
+        ->except('show');
 
     // ---- Module 2: Monitoring Product Expiration Dates (Wardah) -----------
     // Declared before the resource so "audit-log" is not read as a record id.
